@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14251d">
+<title>My Daily Progress</title>
+<style>
+body{margin:0;background:#f2f6f2;color:#17251f;font:16px Arial,sans-serif}
+header{background:#14251d;color:white;padding:28px 20px;border-radius:0 0 22px 22px}
+main{max-width:550px;margin:auto;padding:15px}
+h1{margin:0 0 8px}
+.card{background:white;padding:20px;margin:14px 0;border-radius:17px}
+.row{display:flex;justify-content:space-between;font-weight:bold}
+.count{font-size:24px}
+.track{height:9px;background:#e8eee9;border-radius:10px;margin:14px 0;overflow:hidden}
+.fill{height:100%;width:0;background:#28734c}
+.task{display:flex;gap:12px;padding:16px 0;border-bottom:1px solid #e2e8e3}
+input{width:22px;height:22px;accent-color:#28734c}
+small{display:block;color:#68756e;margin-top:5px}
+button{padding:12px;border:0;border-radius:10px;background:#28734c;color:white;font-weight:bold;margin-top:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>My Daily Progress</h1>
+Build strength, knowledge and discipline.
+<p id="date"></p>
+</header>
+<main>
+<section class="card">
+<div class="row">
+<span>Today's progress</span>
+<span class="count" id="count">0/6</span>
+</div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<p id="message">Start with one small step.</p>
+</section>
+<section class="card" id="tasks"></section>
+<button onclick="resetDay()">Start a new day</button>
+</main>
+<script>
+const tasks=[
+["training","Physical training or planned recovery","Build strength and stamina."],
+["reading","Read for 30 minutes","Philosophy, science or history."],
+["skill","Learn a valuable skill for 45 minutes","Technology, communication or business."],
+["food","Eat proper meals and sleep sufficiently","Support your health and recovery."],
+["tobacco","Stay away from cigarettes and gutkha","Keep working towards freedom from tobacco."],
+["reflection","Reflect for 10 minutes","What did I learn today?"]
+];
+
+const today=()=>new Date().toLocaleDateString();
+let saved=JSON.parse(localStorage.getItem("progress")||"{}");
+
+if(saved.date!==today()) saved={date:today(),checks:{}};
+saved.checks=saved.checks||{};
+
+document.getElementById("date").textContent=today();
+
+const area=document.getElementById("tasks");
+
+tasks.forEach(([id,name,desc])=>{
+let label=document.createElement("label");
+label.className="task";
+
+let cb=document.createElement("input");
+cb.type="checkbox";
+cb.checked=!!saved.checks[id];
+
+let span=document.createElement("span");
+span.innerHTML="<strong>"+name+"</strong><small>"+desc+"</small>";
+
+cb.onchange=()=>{
+saved.checks[id]=cb.checked;
+save();
+render();
+};
+
+label.append(cb,span);
+area.append(label);
+});
+
+function save(){
+localStorage.setItem("progress",JSON.stringify(saved));
+}
+
+function render(){
+let n=tasks.filter(t=>saved.checks[t[0]]).length;
+document.getElementById("count").textContent=n+"/6";
+document.getElementById("fill").style.width=(n/6*100)+"%";
+document.getElementById("message").textContent=
+n===6?"Excellent! All six completed.":"Keep going. Every step counts.";
+}
+
+function resetDay(){
+if(!confirm("Start a new day and clear today's checklist?"))return;
+saved={date:today(),checks:{}};
+save();
+document.querySelectorAll("input[type=checkbox]").forEach(x=>x.checked=false);
+render();
+}
+
+render();
+</script>
+</body>
+</html>
